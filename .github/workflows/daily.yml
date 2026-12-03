@@ -2,14 +2,11 @@ name: 트라이팟 일일 신호
 
 on:
   schedule:
-    # 하루 두 번 돈다.
-    # 23:10 UTC = 한국시간 아침 08:10 — 미국장 마감 직후. Nasdaq 공식 API 가 열리면 당일 종가를
-    #   바로 받는다. 아직 안 올라왔으면 아무것도 안 하고 정상 종료한다.
-    - cron: "10 23 * * 1-5"
-    # 05:30 UTC = 한국시간 오후 14:30 — FRED 갱신 이후. 여기서 확실히 채우고 교차검증까지 끝낸다.
-    #   규칙상 체결이 T+1(다음 미국장 마감)이므로 이 시점이면 주문 전에 충분히 여유가 있다.
-    - cron: "30 5 * * 2-6"
-  workflow_dispatch:        # 수동 실행. 리포지토리 '활동'으로 잡혀서 60일 자동중지도 막아준다.
+    # 한국시간 평일 오전 07:30 = 전날 UTC 22:30 (일~목)
+    - cron: "30 22 * * 0-4"
+    # 한국시간 평일 오후 14:30 = UTC 05:30 (월~금)
+    - cron: "30 5 * * 1-5"
+  workflow_dispatch:        # 수동 실행
   push:
     paths:
       - "src/**"
@@ -77,7 +74,7 @@ jobs:
           print(f"**{s['alloc_text']}**  ({s['gear']:.1f}배)\n")
           print("| 다리 | 값 | 문턱 |")
           print("|---|---|---|")
-          print(f"| 250일선 이격 | {s['gap_pct']:+.2f}% | +{p['band_up']*100:g}% / {p['band_down']*100:g}% |")
+          print(f"| 250일선 이격 | {s['gap_pct']:+.2f}% | +{p['band_up']*100:g}% / +{p['band_down']*100:g}% |")
           print(f"| VIX 10일 평균 | {s['vix_ma']:.2f} | {p['vix_up_threshold']:g} / {p['vix_down_threshold']:g} |")
           print(f"| 52주 낙폭 | {s['dd_pct']:+.2f}% | {p['dd_threshold']*100:g}% |")
           print()
